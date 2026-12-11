@@ -144,7 +144,7 @@ const session = await api.post("stream/start", {
 if (!session.id || !session.rtmp || !session.key)
     throw new Error(`Gagal membuat sesi LIVE: ${JSON.stringify(session)}`);
 
-console.log("[LIVE] Session ID:", session.id);
+console.log("[LIVE] Key:", session.key);
 console.log("[LIVE] RTMP:", session.rtmp);
 
 const args = [
