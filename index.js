@@ -1,4 +1,3 @@
-
 import got from "got";
 import FormData from "form-data";
 
@@ -10,16 +9,11 @@ import {
     ControlEvent
 } from "tiktok-live-connector";
 
-const USERNAME = "saton.io";
-const TOKEN = "c467dade5f1c10afdfa0bf5e1";
-
-if (!TOKEN) throw new Error("STREAMLABS_TOKEN belum diatur");
-
 const api = got.extend({
     prefixUrl: "https://streamlabs.com/api/v5/slobs/tiktok/",
     headers: {
         "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) StreamlabsDesktop/1.17.0 Chrome/122.0.6261.156 Safari/537.36",
-        authorization: `Bearer ${TOKEN}`
+        "authorization": `Bearer c467dade5f1c10afdfa0bf5e1`
     },
     timeout: { request: 30000 }
 });
@@ -72,17 +66,15 @@ function decodeAudio(file) {
 const sound = await decodeAudio("follow.mp3");
 
 function playSound() {
-    if (stopping) return;
+    if (stopping)
+       return;
 
-    if (audioQueue.length >= MAX_QUEUE) {
-        console.log("[AUDIO] Queue full");
-        return;
-    }
+    if (audioQueue.length >= MAX_QUEUE)
+       return;
 
     audioQueue.push(sound);
 }
 
-// Ambil audio frame
 function getAudioFrame() {
     const output = Buffer.alloc(FRAME_SIZE);
     let written = 0;
@@ -114,7 +106,7 @@ function getAudioFrame() {
     return output;
 }
 
-const live = new TikTokLiveConnection(USERNAME, {
+const live = new TikTokLiveConnection("saton.io", {
     processInitialData: false,
     enableExtendedGiftInfo: true
 });
@@ -129,15 +121,14 @@ live.on(WebcastEvent.FOLLOW, data => {
 
 live.on(WebcastEvent.GIFT, data => {
     const giftType = Number(data.giftDetails?.giftType ?? data.giftType);
-
-    if (giftType === 1 && !data.repeatEnd) return;
-
+    if (giftType === 1 && !data.repeatEnd)
+       return;
     playSound();
 });
 
 const form = new FormData();
 
-form.append("title", "Lagi Capek....");
+form.append("title", "Lagi Capek.... 😂🔥 #live #fyp #fypシ #viral #tiktoklive");
 form.append("device_platform", "win32");
 form.append("category", "");
 form.append("audience_type", "0");
@@ -150,9 +141,8 @@ const session = await api.post("stream/start", {
     }
 }).json();
 
-if (!session.id || !session.rtmp || !session.key) {
+if (!session.id || !session.rtmp || !session.key)
     throw new Error(`Gagal membuat sesi LIVE: ${JSON.stringify(session)}`);
-}
 
 console.log("[LIVE] Session ID:", session.id);
 console.log("[LIVE] RTMP:", session.rtmp);
@@ -161,11 +151,13 @@ const args = [
     "-hide_banner",
     "-loglevel", "warning",
 
+    // Video input: ukuran dan FPS asli
     "-thread_queue_size", "512",
     "-stream_loop", "-1",
     "-re",
     "-i", "videos.mp4",
 
+    // Audio input
     "-thread_queue_size", "512",
     "-f", "s16le",
     "-ar", "44100",
@@ -175,6 +167,7 @@ const args = [
     "-map", "0:v:0",
     "-map", "1:a:0",
 
+    // Video encoding
     "-c:v", "libx264",
     "-preset", "veryfast",
     "-tune", "zerolatency",
@@ -182,16 +175,16 @@ const args = [
     "-maxrate", "2500k",
     "-bufsize", "5000k",
     "-pix_fmt", "yuv420p",
-    "-r", "30",
-    "-g", "60",
-    "-keyint_min", "60",
     "-sc_threshold", "0",
+    "-force_key_frames", "expr:gte(t,n_forced*2)",
 
+    // Audio encoding
     "-c:a", "aac",
     "-b:a", "128k",
     "-ar", "44100",
     "-ac", "2",
 
+    // RTMP output
     "-flvflags", "no_duration_filesize",
     "-max_muxing_queue_size", "1024",
     "-f", "flv",
@@ -258,16 +251,12 @@ function start() {
 
 async function shutdown() {
     if (stopping) return;
-
     stopping = true;
-
-    console.log("[LIVE] Stopping...");
 
     clearTimeout(reconnectTimer);
 
-    try {
-        await live.disconnect();
-    } catch {}
+    try { await live.disconnect(); }
+    catch {}
 
     if (ffmpegProcess) {
         ffmpegProcess.kill("SIGTERM");
