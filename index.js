@@ -128,7 +128,7 @@ live.on(WebcastEvent.GIFT, data => {
 
 const form = new FormData();
 
-form.append("title", "Lagi Capek.... 😂🔥 #live #fyp #fypシ #viral #tiktoklive");
+form.append("title", "Tidur dulu jangan ganggu #live #fyp");
 form.append("device_platform", "win32");
 form.append("category", "");
 form.append("audience_type", "0");
