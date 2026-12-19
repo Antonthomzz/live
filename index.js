@@ -29,9 +29,6 @@ if (!session.id || !session.rtmp || !session.key) {
     throw new Error(`Gagal membuat sesi LIVE: ${JSON.stringify(session)}`);
 }
 
-console.log("[LIVE] Key:", session.key);
-console.log("[LIVE] RTMP:", session.rtmp);
-
 const args = [
     "-hide_banner",
     "-loglevel", "warning",
